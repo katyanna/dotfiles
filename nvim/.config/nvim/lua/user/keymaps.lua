@@ -1,83 +1,73 @@
 local M = {}
-i_mappings = {
-  ['<C-C>'] = { '<Esc>', 'Esc' },
-  ['<C-K>'] = { '<CMD>lua require("luasnip").expand_or_jump()<CR>', 'Expand Snippet' },
-  ['<C-E>'] = { '<Plug>luasnip-next-choice', 'Snippet Loop Options' },
-  ['<C-S>'] = { '<CMD>lua require("luasnip.extras.select_choice")()<CR>', 'Snippet Select Options' },
+
+local function lua(cmd) return '<CMD>lua ' .. cmd .. '<CR>' end
+
+local luasnip_mappings = {
+  { '<C-K>', lua('require("luasnip").expand_or_jump()'), desc = 'Expand Snippet' },
+  { '<C-E>', '<Plug>luasnip-next-choice', desc = 'Snippet Loop Options' },
+  { '<C-S>', lua('require("luasnip.extras.select_choice")()'), desc = 'Snippet Select Options' },
 }
 
-s_mappings = {
-  ['<C-K>'] = { '<CMD>lua require("luasnip").expand_or_jump()<CR>', 'Expand Snippet' },
-  ['<C-E>'] = { '<Plug>luasnip-next-choice', 'Snippet Loop Options' },
-  ['<C-S>'] = { '<CMD>lua require("luasnip.extras.select_choice")()<CR>', 'Snippet Select Options' },
-}
-
-n_mappings = {
-  ['<Left>'] = { '<CMD>echoe "Use h"<CR>', 'Use h' },
-  ['<Right>'] = { '<CMD>echoe "Use l"<CR>', 'Use l' },
-  ['<Up>'] = { '<CMD>echoe "Use k"<CR>', 'Use k' },
-  ['<Down>'] = { '<CMD>echoe "Use j"<CR>', 'Use j' },
-  ['<Leader>'] = {
-    p = { '<CMD>NvimTreeToggle<CR>', 'Open Nvim Tree'},
-    f = {
-      name = '+find',
-      f = { '<CMD>lua require("telescope.builtin").find_files({ hidden = true })<CR>', 'Find Files' },
-      d = { '<CMD>lua require("user.telescope").dotfiles()<CR>', 'Find Dotfiles' },
-      g = { '<CMD>lua require("telescope.builtin").live_grep()<CR>', 'Live Grep' },
-      b = { '<CMD>lua require("telescope.builtin").buffers()<CR>', 'Find Buffers' },
-      n = { '<CMD>lua require("telescope.builtin").help_tags()<CR>', 'Find Help Tags' },
-    },
-    c = { a = { '<CMD>lua require("telescope.builtin").lsp_code_actions()<CR>', '[LSP] Code Actions' } },
-    d = { i = { '<CMD>lua require("telescope.builtin").diagnostics()<CR>', 'Diagnostics' } },
-    s = { b = { '<CMD>SymbolsOutline<CR>', 'LSP Symbols' } },
-  },
-  g = {
-    name = '+lsp',
-    D = { '<CMD>lua vim.lsp.buf.declaration()<CR>', 'Go to Declaration' },
-    d = { '<CMD>lua vim.lsp.buf.definition()<CR>', 'Go to Definition' },
-    i = { '<CMD>lua vim.lsp.buf.implementation()<CR>', 'Go to Implementation' },
-    r = { '<CMD>lua vim.lsp.buf.references()<CR>', 'References' },
-  },
-  ['<space>'] = {
-    name = '+lsp',
-    w = {
-      name = '+lsp',
-      a = { '<CMD>lua vim.lsp.buf.add_workspace_folder()<CR>', 'Add Workspace Folder' },
-      r = { '<CMD>lua vim.lsp.buf.remove_workspace_folder()<CR>', 'Remove Workspace Folder' },
-      l = { '<CMD>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>', 'Inspect Workspace Folder' },
-    },
-    e = { '<CMD>lua vim.diagnostic.open_float(0, { scope = "line", border = "single" })<CR>', 'Diagnostics' },
-    K = { '<CMD>lua vim.lsp.buf.hover()<CR>', 'Hover Information' },
-    f = { '<CMD>lua vim.lsp.buf.format({async = true})<CR>', 'Code Formating' },
-    q = { '<CMD>lua vim.lsp.diagnostic.setloclist()<CR>', 'Set Loclist' },
-    D = { '<CMD>lua vim.lsp.buf.type_definition()<CR>', 'Type Definition' },
-    c = {
-      a = { '<CMD>lua vim.lsp.buf.code_action()<CR>', 'Code Action' },
-      t = { '<CMD>ColorizerToggle<CR>', 'Colorizer Toggle' },
-    },
-    d = {
-      name = '+diagnostics',
-      e = { '<CMD>lua vim.diagnostic.enable()<CR>', 'Enable Diagnostics' },
-      d = { '<CMD>lua vim.diagnostic.disable()<CR>', 'Disable Diagnostics' },
-    },
-    r = { n = { '<CMD>lua vim.lsp.buf.rename()<CR>', 'Rename' } },
-  },
-  ['<C-K>'] = { '<CMD>lua vim.lsp.buf.signature_help()<CR>', 'Signature Help' },
-  ['<C-S>f'] = { ':CtrlSF<SPACE>', 'Signature Help' },
-  [']d'] = { '<CMD>lua vim.diagnostic.goto_next({ float =  { border = "single" }})<CR>', 'Next Diagnostics' },
-  ['[d'] = { '<CMD>lua vim.diagnostic.goto_prev({ float =  { border = "single" }})<CR>', 'Previus Diagnostics' },
-}
-
-local wk = require('which-key')
 function M.setup()
-  local normal_mode = { mode = 'n', noremap = true, silent = true }
-  -- local visual_mode = { mode = 'v', noremap = true, silent = true }
-  local insert_mode = { mode = 'i', noremap = true, silent = true }
-  local select_mode = { mode = 's', noremap = true, silent = true }
+  local wk = require('which-key')
+  local base = { noremap = true, silent = true }
 
-  wk.register(i_mappings, insert_mode)
-  wk.register(s_mappings, select_mode)
-  wk.register(n_mappings, normal_mode)
+  wk.add({
+    base,
+    mode = 'i',
+    { '<C-C>', '<Esc>', desc = 'Esc' },
+    luasnip_mappings,
+  })
+
+  wk.add({ base, mode = 's', luasnip_mappings })
+
+  wk.add({
+    base,
+    mode = 'n',
+    { '<Left>', '<CMD>echoe "Use h"<CR>', desc = 'Use h' },
+    { '<Right>', '<CMD>echoe "Use l"<CR>', desc = 'Use l' },
+    { '<Up>', '<CMD>echoe "Use k"<CR>', desc = 'Use k' },
+    { '<Down>', '<CMD>echoe "Use j"<CR>', desc = 'Use j' },
+
+    { '<Leader>p', '<CMD>NvimTreeToggle<CR>', desc = 'Open Nvim Tree' },
+    { '<Leader>f', group = 'find' },
+    { '<Leader>ff', lua('require("telescope.builtin").find_files({ hidden = true })'), desc = 'Find Files' },
+    { '<Leader>fd', lua('require("user.telescope").dotfiles()'), desc = 'Find Dotfiles' },
+    { '<Leader>fg', lua('require("telescope.builtin").live_grep()'), desc = 'Live Grep' },
+    { '<Leader>fb', lua('require("telescope.builtin").buffers()'), desc = 'Find Buffers' },
+    { '<Leader>fn', lua('require("telescope.builtin").help_tags()'), desc = 'Find Help Tags' },
+    { '<Leader>ca', lua('vim.lsp.buf.code_action()'), desc = '[LSP] Code Actions' },
+    { '<Leader>di', lua('require("telescope.builtin").diagnostics()'), desc = 'Diagnostics' },
+    { '<Leader>sb', '<CMD>Outline<CR>', desc = 'LSP Symbols' },
+
+    { 'g', group = 'lsp' },
+    { 'gD', lua('vim.lsp.buf.declaration()'), desc = 'Go to Declaration' },
+    { 'gd', lua('vim.lsp.buf.definition()'), desc = 'Go to Definition' },
+    { 'gi', lua('vim.lsp.buf.implementation()'), desc = 'Go to Implementation' },
+    { 'gr', lua('vim.lsp.buf.references()'), desc = 'References' },
+
+    { '<space>', group = 'lsp' },
+    { '<space>w', group = 'lsp' },
+    { '<space>wa', lua('vim.lsp.buf.add_workspace_folder()'), desc = 'Add Workspace Folder' },
+    { '<space>wr', lua('vim.lsp.buf.remove_workspace_folder()'), desc = 'Remove Workspace Folder' },
+    { '<space>wl', lua('print(vim.inspect(vim.lsp.buf.list_workspace_folders()))'), desc = 'Inspect Workspace Folder' },
+    { '<space>e', lua('vim.diagnostic.open_float({ scope = "line", border = "single" })'), desc = 'Diagnostics' },
+    { '<space>K', lua('vim.lsp.buf.hover()'), desc = 'Hover Information' },
+    { '<space>f', lua('vim.lsp.buf.format({ async = true })'), desc = 'Code Formating' },
+    { '<space>q', lua('vim.diagnostic.setloclist()'), desc = 'Set Loclist' },
+    { '<space>D', lua('vim.lsp.buf.type_definition()'), desc = 'Type Definition' },
+    { '<space>ca', lua('vim.lsp.buf.code_action()'), desc = 'Code Action' },
+    { '<space>ct', '<CMD>ColorizerToggle<CR>', desc = 'Colorizer Toggle' },
+    { '<space>d', group = 'diagnostics' },
+    { '<space>de', lua('vim.diagnostic.enable()'), desc = 'Enable Diagnostics' },
+    { '<space>dd', lua('vim.diagnostic.enable(false)'), desc = 'Disable Diagnostics' },
+    { '<space>rn', lua('vim.lsp.buf.rename()'), desc = 'Rename' },
+
+    { '<C-K>', lua('vim.lsp.buf.signature_help()'), desc = 'Signature Help' },
+    { '<C-S>f', ':CtrlSF<SPACE>', desc = 'CtrlSF Search' },
+    { ']d', lua('vim.diagnostic.jump({ count = 1, float = { border = "single" } })'), desc = 'Next Diagnostics' },
+    { '[d', lua('vim.diagnostic.jump({ count = -1, float = { border = "single" } })'), desc = 'Previous Diagnostics' },
+  })
 end
 
 return M
