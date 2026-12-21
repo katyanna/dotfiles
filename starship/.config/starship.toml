@@ -88,7 +88,7 @@ format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
 disabled = false
 symbol = "⎈"
 style = "bg:saphire"
-format = '[[ $symbol( $cluster ) ](fg:crust bg:sapphire)]($style)'
+format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
 
 [nodejs]
 symbol = ""
